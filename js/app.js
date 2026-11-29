@@ -127,6 +127,8 @@
       ...it,
       word,
       examples: (it.examples || []).filter(e => strip(e).includes(word)),
+      quiz: (it.quiz || []).filter(e => strip(e).includes(word)),
+      misuse: (it.misuse || []).filter(m => m && m.text && strip(m.text).includes(word)),
       related: (it.related || []).map(strip),
       local: !!local,
     };
@@ -178,12 +180,13 @@
         <div class="short">${zy(today.short || '')}</div>
       </a>
       <div class="grid">
-        <a class="tile c1" href="#list"><span class="ico">📚</span>${zy('學習卡')}<span class="sub">${zy(S.idioms.length + ' 個成語')}</span></a>
+        <a class="tile c1 wide" href="#list"><span class="ico">📚</span><span>${zy('學習卡')}<span class="sub" style="display:block">${zy(S.idioms.length + ' 個成語')}</span></span></a>
         <a class="tile c2" href="#match"><span class="ico">🔗</span>${zy('連連看')}<span class="sub">${zy('成語配意思')}</span></a>
         <a class="tile c3" href="#fill"><span class="ico">✏️</span>${zy('例句填空')}<span class="sub">${zy('學會怎麼用')}</span></a>
         <a class="tile c4" href="#missing"><span class="ico">🧩</span>${zy('缺字補補')}<span class="sub">${zy('少了哪個字')}</span></a>
         <a class="tile c5" href="#order"><span class="ico">🔀</span>${zy('排排看')}<span class="sub">${zy('把字排好')}</span></a>
         <a class="tile c6" href="#meaning"><span class="ico">💡</span>${zy('猜成語')}<span class="sub">${zy('看意思猜')}</span></a>
+        <a class="tile c1" href="#judge" style="background:#e67ea8"><span class="ico">🤔</span>${zy('用對了嗎')}<span class="sub">${zy('判斷用法')}</span></a>
         <a class="tile c5 wide" href="#mix" style="background:linear-gradient(135deg,#ff6b9a,#ff9f43)"><span class="ico">🏆</span><span>${zy('今日挑戰')}<span class="sub" style="display:block">${zy('各種題目混在一起')}</span></span></a>
       </div>
       <div class="footer-links"><a href="#parent">👨‍👩‍👧 ${zy('家長區')}</a></div>`;
@@ -244,14 +247,15 @@
     missing: { title: '缺字補補', types: ['missing'] },
     order: { title: '排排看', types: ['order'] },
     meaning: { title: '猜成語', types: ['meaning'] },
-    mix: { title: '今日挑戰', types: ['fill', 'missing', 'order', 'meaning'] },
+    judge: { title: '用對了嗎', types: ['judge'] },
+    mix: { title: '今日挑戰', types: ['fill', 'fill', 'judge', 'missing', 'order', 'meaning'] },
   };
 
   const TYPES = {
     fill: {
-      ok: it => it.examples.length > 0,
+      ok: it => it.examples.length + it.quiz.length > 0,
       render(it, host, done) {
-        const sentence = pick(it.examples);
+        const sentence = it.quiz.length && (Math.random() < .75 || !it.examples.length) ? pick(it.quiz) : pick(it.examples);
         const toks = tokens(sentence);
         const plain = toks.map(t => t.ch).join('');
         const at = plain.indexOf(it.word);
@@ -366,6 +370,29 @@
     },
   };
 
+  // 用對了嗎：判斷句子裡的成語用得對不對
+  TYPES.judge = {
+    ok: it => it.misuse.length > 0,
+    render(it, host, done) {
+      const good = [...it.quiz, ...it.examples];
+      const wrongItem = !good.length || Math.random() < .5 ? pick(it.misuse) : null;
+      const sentence = wrongItem ? wrongItem.text : pick(good);
+      host.innerHTML = `
+        <div class="q-title">${zy('這句話的成語用對了嗎？')}</div>
+        <div class="card question">${highlight(sentence, it.word)}</div>
+        <div class="options">
+          <button class="opt" data-k="0">✅ ${zy('用對了')}</button>
+          <button class="opt" data-k="1">❌ ${zy('用錯了')}</button>
+        </div>
+        <div class="feedback" id="fb"></div>`;
+      const answer = wrongItem ? 1 : 0;
+      const note = wrongItem
+        ? `<div class="card why">💡 ${zy(wrongItem.why)}</div>`
+        : `<div class="card why">💡 ${zy('這句用得很好！')}</div>`;
+      bindOptions(host, [0, 1], answer, ok => done(ok, sentence, note));
+    },
+  };
+
   // 選擇題共用：答錯顯示正確答案
   function bindOptions(host, opts, answer, after, same = (a, b) => a === b) {
     const btns = [...host.querySelectorAll('.opt')];
@@ -398,11 +425,12 @@
         `<span class="${k < i ? (results[k].ok ? 'ok' : 'bad') : k === i ? 'cur' : ''}"></span>`).join('')}</div>
         <div id="q"></div>`;
       const host = document.getElementById('q');
-      TYPES[type].render(it, host, (ok, sentence) => {
+      TYPES[type].render(it, host, (ok, sentence, note) => {
         results.push({ it, ok });
         record(it.word, ok);
         const fb = host.querySelector('#fb');
         fb.innerHTML = `<div class="pop">${ok ? '🎉 ' + zy('答對了！') : '💪 ' + zy('沒關係，記起來！')}</div>
+          ${note || ''}
           <div class="meaning">${idiomHTML(it)}：${zy(it.short || '')}</div>
           <div class="row" style="margin-top:12px">
             ${sentence ? speakBtn(sentence) : speakBtn(it.word)}
@@ -517,6 +545,8 @@
         <label>意思（必填）</label><textarea id="fMeaning" rows="2"></textarea>
         <label>故事（可不填）</label><textarea id="fStory" rows="3"></textarea>
         <label>例句（一行一句，句子裡要有這個成語）</label><textarea id="fEx" rows="3"></textarea>
+        <label>出題用的新句子（一行一句，不會顯示在學習卡，讓題目常常有新的）</label><textarea id="fQuiz" rows="3"></textarea>
+        <label>錯誤用法（一行一句，格式：句子｜為什麼錯）</label><textarea id="fMis" rows="3" placeholder="例如：爸爸彈琴給牛聽，真是對牛彈琴。｜這是比喻，不是真的彈琴給牛聽。"></textarea>
         <label>意思很像的成語（用逗號分開，出題時不會一起當選項）</label><input id="fRel" placeholder="例如：畫蛇添足">
         <div class="row" style="margin-top:12px"><button class="btn" id="fSave">儲存</button></div>
         <div class="msg" id="fMsg"></div>
@@ -550,9 +580,15 @@
       if (!idiom || !meaning) { msg.style.color = 'var(--bad)'; msg.textContent = '請填寫成語和意思'; return; }
       const word = strip(idiom);
       const ex = val('fEx').split('\n').map(s => s.trim()).filter(Boolean);
+      const quiz = val('fQuiz').split('\n').map(s => s.trim()).filter(Boolean);
+      const misuse = val('fMis').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+        const [text, why] = line.split(/[｜|]/);
+        return { text: (text || '').trim(), why: (why || '這個成語在這裡用錯了。').trim() };
+      });
       const badEx = ex.filter(e => !strip(e).includes(word));
       const entry = { idiom, emoji: val('fEmoji') || undefined, short: val('fShort') || undefined, meaning,
         story: val('fStory') || undefined, examples: ex,
+        quiz: quiz.length ? quiz : undefined, misuse: misuse.length ? misuse : undefined,
         related: val('fRel') ? val('fRel').split(/[,，、\s]+/).filter(Boolean) : undefined };
       const list = loadJSON(LS_LOCAL, []).filter(it => strip(it.idiom) !== word);
       list.push(JSON.parse(JSON.stringify(entry)));

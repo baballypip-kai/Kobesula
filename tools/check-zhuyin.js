@@ -10,7 +10,8 @@ const z = Z.create(dict);
 let missing = 0;
 for (const it of idioms) {
   console.log(`\n=== ${it.idiom} ===`);
-  const texts = [it.idiom, it.short, it.meaning, it.story, ...(it.examples || [])].filter(Boolean);
+  const texts = [it.idiom, it.short, it.meaning, it.story, ...(it.examples || []), ...(it.quiz || []),
+    ...(it.misuse || []).flatMap(m => [m.text, m.why])].filter(Boolean);
   for (const t of texts) {
     const toks = z.annotate(t);
     const line = toks.map(k => {
