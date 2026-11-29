@@ -232,6 +232,10 @@
       <div class="card"><h3>💡 ${zy('意思')} ${speakBtn(it.meaning)}</h3><div>${zy(it.meaning)}</div></div>
       ${it.story ? `<div class="card"><h3>📜 ${zy('故事')} ${speakBtn(it.story)}</h3><div>${zy(it.story)}</div>
         ${it.source ? `<div class="source">— ${zy('出自' + it.source)}</div>` : ''}</div>` : ''}
+      ${(it.synonyms || []).length || (it.antonyms || []).length ? `<div class="card"><div class="relrow">
+        ${(it.synonyms || []).length ? `<div><h3>🤝 ${zy('相似成語')}</h3>${it.synonyms.map(w => `<div class="relw">${zy(w)}</div>`).join('')}</div>` : ''}
+        ${(it.antonyms || []).length ? `<div><h3>🔄 ${zy('相反成語')}</h3>${it.antonyms.map(w => `<div class="relw">${zy(w)}</div>`).join('')}</div>` : ''}
+      </div></div>` : ''}
       ${it.examples.length ? `<div class="card"><h3>✏️ ${zy('例句')}</h3>${it.examples.map(e =>
         `<div class="example">${highlight(e, it.word)} ${speakBtn(e)}</div>`).join('')}</div>` : ''}
       <div class="row" style="margin:18px 0">

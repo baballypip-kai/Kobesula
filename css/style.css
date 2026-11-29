@@ -117,6 +117,11 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .example { padding: 8px 0; border-bottom: 1px dashed #f0dcc5; }
 .example:last-child { border-bottom: none; }
 .hl { color: var(--brand-dark); font-weight: bold; }
+.relrow { display: flex; justify-content: space-around; text-align: center; gap: 12px; }
+.relrow > div { flex: 1; }
+.relrow h3 { white-space: nowrap; }
+.relrow h3 .zytext { font-size: 17px; }
+.relw { font-size: 24px; }
 .source { color: var(--muted); font-size: 14px; text-align: right; }
 
 .list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
