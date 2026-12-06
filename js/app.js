@@ -115,6 +115,12 @@
     }
     return out;
   }
+  // 隨機挑一種提示說法（short + match）；plainOnly 時不用「例如：」的情境題
+  function clue(it, plainOnly) {
+    const all = [it.short, ...(it.match || [])].filter(Boolean);
+    const list = plainOnly ? all.filter(c => !c.startsWith('例如')) : all;
+    return pick(list.length ? list : [it.meaning]);
+  }
   function distractors(answer, n, filter = () => true) {
     const rel = new Set([answer.word, ...(answer.related || [])]);
     return shuffle(S.idioms.filter(it => !rel.has(it.word) && filter(it))).slice(0, n);
@@ -296,7 +302,7 @@
           <div class="q-title">${zy('少了哪一個字？')}</div>
           <div class="card"><div class="big-word">${it.emoji || ''}</div>
             <div class="big-word">${html}</div>
-            <div class="hint">${zyHide('提示：' + (it.short || it.meaning), it.word)}</div></div>
+            <div class="hint">${zyHide('提示：' + clue(it, true), it.word)}</div></div>
           <div class="options">${opts.map((o, k) => `<button class="opt big" data-k="${k}">${charHTML(o)}</button>`).join('')}</div>
           <div class="feedback" id="fb"></div>`;
         bindOptions(host, opts, ans, ok => {
@@ -329,7 +335,7 @@
         host.innerHTML = `
           <div class="q-title">${zy('照順序點字，排出正確的成語')}</div>
           <div class="card center"><div class="big-word">${it.emoji || ''}</div>
-            <div>${zyHide(it.short || it.meaning, it.word)}</div>
+            <div>${zyHide(clue(it, true), it.word)}</div>
             <div class="slots">${toks.map((_, k) => `<div class="slot" data-s="${k}"></div>`).join('')}</div>
             <div class="pool">${order.map(k => `<button class="piece" data-p="${k}">${charHTML(toks[k])}</button>`).join('')}</div>
           </div>
@@ -467,13 +473,17 @@
   // ---------- 連連看 ----------
   function pageMatch() {
     setTitle('連連看');
-    const n = Math.min(4, S.idioms.length);
-    // 避免意思很像的成語同時出現
+    const n = Math.min(S.idioms.length >= 10 ? 5 : 4, S.idioms.length);
+    // 避免意思很像的成語同時出現；盡量不出上一盤出現過的成語
+    const last = S.lastMatch || new Set();
+    const order = weightedPick(S.idioms, S.idioms.length);
+    const ranked = [...order.filter(it => !last.has(it.word)), ...order.filter(it => last.has(it.word))];
     const chosen = [];
-    for (const it of weightedPick(S.idioms, S.idioms.length)) {
+    for (const it of ranked) {
       if (chosen.length >= n) break;
       if (!chosen.some(c => c.related.includes(it.word))) chosen.push(it);
     }
+    S.lastMatch = new Set(chosen.map(it => it.word));
     const left = shuffle(chosen), right = shuffle(chosen);
     let sel = null, mistakes = 0, done = 0;
     const wrongSet = new Set();
@@ -481,7 +491,7 @@
       <div class="q-title">${zy('先點成語，再點它的意思')}</div>
       <div class="match">
         <div class="col">${left.map(it => `<button class="mitem" data-w="${esc(it.word)}">${idiomHTML(it)}</button>`).join('')}</div>
-        <div class="col">${right.map(it => `<button class="mitem meaning" data-m="${esc(it.word)}">${zyHide(it.short || it.meaning, it.word)}</button>`).join('')}</div>
+        <div class="col">${right.map(it => `<button class="mitem meaning" data-m="${esc(it.word)}">${zyHide(clue(it), it.word)}</button>`).join('')}</div>
       </div>
       <div class="feedback" id="fb"></div>`;
     const L = [...$app.querySelectorAll('[data-w]')], R = [...$app.querySelectorAll('[data-m]')];
@@ -549,6 +559,7 @@
         <label>意思（必填）</label><textarea id="fMeaning" rows="2"></textarea>
         <label>故事（可不填）</label><textarea id="fStory" rows="3"></textarea>
         <label>例句（一行一句，句子裡要有這個成語）</label><textarea id="fEx" rows="3"></textarea>
+        <label>連連看的其他提示說法（一行一個，可用「例如：」開頭寫情境）</label><textarea id="fMatch" rows="3"></textarea>
         <label>出題用的新句子（一行一句，不會顯示在學習卡，讓題目常常有新的）</label><textarea id="fQuiz" rows="3"></textarea>
         <label>錯誤用法（一行一句，格式：句子｜為什麼錯）</label><textarea id="fMis" rows="3" placeholder="例如：爸爸彈琴給牛聽，真是對牛彈琴。｜這是比喻，不是真的彈琴給牛聽。"></textarea>
         <label>意思很像的成語（用逗號分開，出題時不會一起當選項）</label><input id="fRel" placeholder="例如：畫蛇添足">
@@ -584,6 +595,7 @@
       if (!idiom || !meaning) { msg.style.color = 'var(--bad)'; msg.textContent = '請填寫成語和意思'; return; }
       const word = strip(idiom);
       const ex = val('fEx').split('\n').map(s => s.trim()).filter(Boolean);
+      const match = val('fMatch').split('\n').map(s => s.trim()).filter(Boolean);
       const quiz = val('fQuiz').split('\n').map(s => s.trim()).filter(Boolean);
       const misuse = val('fMis').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
         const [text, why] = line.split(/[｜|]/);
@@ -592,7 +604,7 @@
       const badEx = ex.filter(e => !strip(e).includes(word));
       const entry = { idiom, emoji: val('fEmoji') || undefined, short: val('fShort') || undefined, meaning,
         story: val('fStory') || undefined, examples: ex,
-        quiz: quiz.length ? quiz : undefined, misuse: misuse.length ? misuse : undefined,
+        quiz: quiz.length ? quiz : undefined, match: match.length ? match : undefined, misuse: misuse.length ? misuse : undefined,
         related: val('fRel') ? val('fRel').split(/[,，、\s]+/).filter(Boolean) : undefined };
       const list = loadJSON(LS_LOCAL, []).filter(it => strip(it.idiom) !== word);
       list.push(JSON.parse(JSON.stringify(entry)));
