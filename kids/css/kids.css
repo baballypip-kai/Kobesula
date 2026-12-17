@@ -21,6 +21,7 @@ body {
   -webkit-user-select: none; user-select: none;
   overscroll-behavior: none;
 }
+[hidden] { display: none !important; } /* 藏起來的彈出畫面不能擋住點擊 */
 button { font-family: inherit; color: inherit; cursor: pointer; border: 0; }
 
 /* ---------- 注音（和舊版同一套排法） ---------- */
