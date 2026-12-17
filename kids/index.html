@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>成語島冒險</title>
+  <meta name="theme-color" content="#36b5e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="成語島">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <!-- 楷體（霞鶩文楷）。連不上時會自動改用手機內建的楷體或一般字體，遊戲照常可以玩。 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+  <link rel="stylesheet" href="css/kids.css">
+</head>
+<body>
+  <header class="bar">
+    <button class="bar-btn" id="btnMap" aria-label="回地圖">🏝️</button>
+    <span class="bar-stars" id="starCount">⭐ 0</span>
+    <button class="bar-btn" id="btnBook" aria-label="貼紙簿">📒</button>
+  </header>
+  <main id="app"><p class="loading">🏝️</p></main>
+  <div id="overlay" class="overlay" hidden></div>
+  <script src="../js/zhuyin.js"></script>
+  <script src="js/kids.js"></script>
+</body>
+</html>
