@@ -347,14 +347,20 @@
     if (playsLeft() === 0) { seeYouTomorrow(); return; }
     const done = S.idioms.filter(isDone);
     if (!done.length) return;
-    const it = pick(done);
-    const kinds = S.idioms.length >= 3 ? ['puzzle', 'pick', 'yesno'] : ['puzzle'];
-    R = { review: true, i: S.idioms.indexOf(it), it, st: storyOf(it), mistakes: 0, queue: [pick(kinds), 'reviewdone'], step: -1 };
+    // 一輪三題：從學過的成語挑三個（學過的不到三個就重複），三種玩法各一題
+    const its = shuffle(done).slice(0, 3);
+    while (its.length < 3) its.push(pick(done));
+    const kinds = S.idioms.length >= 3 ? shuffle(['puzzle', 'pick', 'yesno']) : ['puzzle', 'puzzle', 'puzzle'];
+    R = { review: true, mistakes: 0, seen: its, queue: [...its.map((it, k) => ({ kind: kinds[k], it })), 'reviewdone'], step: -1 };
     advance();
   }
   function advance() {
     R.step++;
-    const k = R.queue[R.step];
+    let k = R.queue[R.step];
+    if (typeof k === 'object') {
+      // 複習島：每一題換一個成語
+      R.it = k.it; R.st = storyOf(k.it); R.i = S.idioms.indexOf(k.it); k = k.kind;
+    }
     ({
       story: () => { R.panel = 0; renderStory(); },
       catch: gameCatch, bubbles: gameBubbles, fish: gameFish, memory: gameMemory,
@@ -363,7 +369,7 @@
     })[k]();
   }
   const steps = () => `<div class="steps">${R.queue.map((k, n) =>
-    `<span class="${n === R.step ? 'on' : n < R.step ? 'done' : ''}">${n < R.step ? '✅' : ICON[k]}</span>`).join('')}</div>`;
+    `<span class="${n === R.step ? 'on' : n < R.step ? 'done' : ''}">${n < R.step ? '✅' : ICON[typeof k === 'object' ? k.kind : k]}</span>`).join('')}</div>`;
 
   function renderStory() {
     const { st, it } = R;
@@ -737,16 +743,17 @@
       <div class="navrow"><button class="big alt" data-act="book">📒</button><button class="big go" data-act="map">⛵ ${zy(S.sail ? '開船去下一座島' : '回地圖')}</button></div>`);
   }
   function renderReviewDone() {
-    S.save.shells += 3;
+    const gain = R.mistakes ? 5 : 8;
+    S.save.shells += gain;
     S.save.day.count++;
     persist(); updateBar(true);
     confetti(); buzz([40, 30, 80]);
     show(`${steps()}
       <div class="card" style="text-align:center">
-        <h2 style="font-size:36px;margin:6px 0">${zy('複習完成！')}</h2>
-        <div class="sticker">${esc(R.st.pic)}</div>
-        <div style="font-size:44px;font-weight:700">${zy(R.it.idiom)}</div>
-        <div class="shells">🐚 +3</div>
+        <h2 style="font-size:36px;margin:6px 0">${zy(R.mistakes ? '複習完成！' : '三題全對！')}</h2>
+        <div class="row" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">${[...new Set(R.seen)].map(it =>
+          `<div><div class="sticker" style="width:96px;height:96px;font-size:34px">${esc(storyOf(it).pic)}</div><div style="font-size:24px">${zy(it.idiom)}</div></div>`).join('')}</div>
+        <div class="shells">🐚 +${gain}</div>
         <div class="row" style="display:flex;justify-content:center;align-items:flex-end">${CAT('sm bob')}${TURKEY('sm dance')}</div>
       </div>
       <div class="navrow"><button class="big alt" data-act="review">🔁</button><button class="big go" data-act="map">🏝️ ${zy('回地圖')}</button></div>`);
