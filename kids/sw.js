@@ -1,5 +1,5 @@
 // 成語島冒險（兒童版）離線快取：先抓最新版，沒網路時才用快取。只管 /kids/ 底下的頁面。
-const CACHE = 'kids-v1';
+const CACHE = 'kids-v2';
 const SHELL = ['./', 'index.html', 'css/kids.css', 'js/kids.js', 'data/stories.json', 'manifest.webmanifest', 'icon.svg',
   '../js/zhuyin.js', '../data/idioms.json', '../data/zhuyin.json'];
 
