@@ -111,16 +111,48 @@
       });
     } catch (e) { /* 沒聲音也沒關係 */ }
   }
+  // 唸英文：用手機內建的語音。Android Chrome 有幾個坑，這裡都避開：
+  // - cancel() 之後馬上 speak()，新的那句常常被一起取消 → 正在唸才 cancel，而且等一下再唸
+  // - 語音清單是慢慢載入的 → 有英文語音才指定，沒有就只設 lang，讓手機自己挑
+  // - 句子物件被回收就不唸了 → 留一份在 S.utt
+  let enVoice = null, speechWarned = false;
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+      enVoice = vs.find(v => /^en[-_]US/i.test(v.lang) && v.localService) || vs.find(v => /^en[-_]US/i.test(v.lang))
+        || vs.find(v => v.localService) || vs[0] || null;
+    } catch (e) { enVoice = null; }
+  }
+  function speechHint() {
+    if (speechWarned) return;
+    speechWarned = true;
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = zy('這支手機唸不出英文，可以到手機的設定，找「文字轉語音」，把語言加上英文。');
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 7000);
+  }
   function say(text) {
     if (!S.save.settings.sound || !('speechSynthesis' in window)) return;
+    const ss = window.speechSynthesis;
+    const go = () => {
+      try {
+        if (!enVoice) pickVoice();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = enVoice ? enVoice.lang.replace('_', '-') : 'en-US';
+        if (enVoice) u.voice = enVoice;
+        u.rate = .8; u.pitch = 1.05; u.volume = 1;
+        let started = false;
+        u.onstart = () => { started = true; };
+        u.onerror = ev => { if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return; if (!started) speechHint(); };
+        S.utt = u;
+        if (ss.paused) ss.resume();
+        ss.speak(u);
+        setTimeout(() => { if (!started && S.utt === u && !ss.speaking) speechHint(); }, 2500);
+      } catch (e) { speechHint(); }
+    };
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = .75;
-      const vs = speechSynthesis.getVoices();
-      const v = vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
+      if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(go, 150); } else go();
     } catch (e) { /* 唸不出來也能玩 */ }
   }
   const sayBtn = text => S.save.settings.sound ? `<button class="speak" data-say="${esc(text)}" aria-label="唸給我聽">🔊</button>` : '';
@@ -303,7 +335,7 @@
       <button class="go" id="ok">${zy('我認識了')} ▶</button>`;
     const bl = $('#bl', stage);
     bl.onclick = () => { again(bl, 'wiggle'); say(L); };
-    $$('.wcard', stage).forEach(c => c.onclick = () => again(c, 'squish'));
+    $$('.wcard', stage).forEach((c, i) => c.onclick = () => { again(c, 'squish'); say(ws[i].w); });
     $('#ok', stage).onclick = done;
   }
 
@@ -768,7 +800,7 @@
     // 換聲音設定後，目前的畫面重畫一次，🔊 按鈕才會出現或消失
     if (S.level) runStep(); else if (S.review) reviewStep(); else if (app.querySelector('.book')) book(); else if (app.querySelector('.wall')) home();
   };
-  if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { /* */ } }
+  if ('speechSynthesis' in window) { try { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* */ } }
   if (location.hash) history.replaceState(null, '', location.pathname);
 
   const loadZ = fetch('../data/zhuyin.json').then(r => r.json()).then(d => { S.z = Zhuyin.create(d); }).catch(() => { /* 沒注音也能玩 */ });
