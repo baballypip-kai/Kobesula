@@ -12,6 +12,7 @@
   'use strict';
 
   const KEY = 'english.kids.v1';
+  const inLine = /\bLine\//i.test(navigator.userAgent); // 從 LINE 打開（App 裡的瀏覽器）
   const app = document.getElementById('app');
   const overlay = document.getElementById('overlay');
   const S = { z: null, save: null, timers: [], cleanups: [], level: null };
@@ -100,7 +101,7 @@
   function beep(ok) {
     if (!S.save.settings.sound) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx();
       (ok ? [523, 659, 784] : [300, 220]).forEach((f, i) => {
         const o = actx.createOscillator(), g = actx.createGain();
         o.frequency.value = f;
@@ -132,8 +133,45 @@
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 7000);
   }
+  // 唸英文（主要）：播 audio/ 裡錄好的發音檔，用和音效同一個 WebAudio 播放，
+  // 所以只要音效聽得到，英文就聽得到（LINE 之類 App 裡的瀏覽器也一樣）。
+  // 檔案載入失敗才改用手機內建語音 sayTTS。
+  const AUDIO_V = '1';
+  const audioName = t => /^[a-z]$/i.test(t) ? 'letter-' + t.toLowerCase() : t.toLowerCase();
+  const bufs = {};
+  let curSrc = null;
+  function audioCtx() {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') { try { actx.resume(); } catch (e) { /* */ } }
+    return actx;
+  }
+  function loadBuf(name) {
+    if (!bufs[name]) {
+      bufs[name] = fetch(`audio/${name}.mp3?v=${AUDIO_V}`)
+        .then(r => { if (!r.ok) throw new Error('no file'); return r.arrayBuffer(); })
+        .then(ab => new Promise((res, rej) => audioCtx().decodeAudioData(ab, res, rej)));
+      bufs[name].catch(() => { delete bufs[name]; });
+    }
+    return bufs[name];
+  }
+  function preload(list) {
+    if (!S.save.settings.sound) return;
+    try { audioCtx(); list.forEach(t => loadBuf(audioName(t)).catch(() => {})); } catch (e) { /* */ }
+  }
   function say(text) {
-    if (!S.save.settings.sound || !('speechSynthesis' in window)) return;
+    if (!S.save.settings.sound) return;
+    let c;
+    try { c = audioCtx(); } catch (e) { return sayTTS(text); }
+    loadBuf(audioName(text)).then(buf => {
+      if (curSrc) { try { curSrc.stop(); } catch (e) { /* */ } }
+      const s = c.createBufferSource(), g = c.createGain();
+      g.gain.value = 1.4;
+      s.buffer = buf; s.connect(g); g.connect(c.destination);
+      s.start(0); curSrc = s;
+    }).catch(() => sayTTS(text));
+  }
+  function sayTTS(text) {
+    if (!S.save.settings.sound || !('speechSynthesis' in window)) return speechHint();
     const ss = window.speechSynthesis;
     const go = () => {
       try {
@@ -254,6 +292,9 @@
     const doneCount = Object.keys(S.save.done).length;
     const hello = doneCount === 0 ? '選一個字母開始玩！' : doneCount === 13 ? '十三個字母都玩過了，好厲害！' : '想玩哪一個字母呢？';
     app.innerHTML = `
+      ${inLine && !S.save.lineTipOff ? `<div class="linetip">${zy('在 LINE 裡也能玩。用 Chrome 打開會更順，還可以加到手機桌面。')}
+        <div class="row"><a class="go alt" href="${location.origin + location.pathname}?openExternalBrowser=1">${zy('用 Chrome 打開')}</a>
+        <button class="go gray" id="lineOff">${zy('不用了')}</button></div></div>` : ''}
       <h1 class="title">ABC 字母樂園</h1>
       ${talk(CAT, zy(hello))}
       <div class="wall">
@@ -268,6 +309,8 @@
       <button class="review-btn" id="btnReview">${TURKEY('sm')}<span>${zy('阿雞哥的隨機複習')}</span></button>`;
     $$('.lcard').forEach(b => b.onclick = () => startLevel(b.dataset.l));
     $('#btnReview').onclick = startReview;
+    const lo = $('#lineOff');
+    if (lo) lo.onclick = () => { S.save.lineTipOff = true; persist(); $('.linetip').remove(); };
     updateBar();
   }
 
@@ -281,6 +324,7 @@
     clearRound();
     const games = LETTER_GAMES.concat(sample(WORD_GAMES, Math.random() < .5 ? 2 : 3));
     S.level = { L, games, i: 0 };
+    preload([L, ...wordsOf(L).map(x => x.w)]);
     if (!history.state || !history.state.level) history.pushState({ level: L }, '', '#' + L);
     runStep();
   }
@@ -796,7 +840,7 @@
   $('#btnBook').onclick = () => { if (history.state && history.state.level) { history.replaceState(null, '', location.pathname); } book(); };
   $('#btnSound').onclick = () => {
     S.save.settings.sound = !S.save.settings.sound; persist(); updateBar();
-    if (S.save.settings.sound) { say('Hello!'); beep(true); }
+    if (S.save.settings.sound) { say('hello'); preload(LETTERS); }
     // 換聲音設定後，目前的畫面重畫一次，🔊 按鈕才會出現或消失
     if (S.level) runStep(); else if (S.review) reviewStep(); else if (app.querySelector('.book')) book(); else if (app.querySelector('.wall')) home();
   };

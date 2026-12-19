@@ -281,6 +281,10 @@ main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding
 .bslot .pic { font-size: 40px; }
 .bslot.has { border: 0; background: #fff; color: var(--c); box-shadow: 0 4px 0 #0000001a; }
 .extras { font-size: 36px; text-align: center; margin: 12px 0 4px; line-height: 1.4; word-break: break-all; }
+/* 在 LINE 裡打開時的小提示 */
+.linetip { background: #fff; border-radius: 22px; padding: 10px 14px 4px; margin: 6px 0 4px; font-size: 19px; box-shadow: 0 4px 0 #0001, 0 6px 14px #0002; }
+.linetip .go { font-size: 20px; padding: 10px 20px; text-decoration: none; display: inline-block; margin: 8px 0 6px; }
+
 /* 唸不出英文時的提示 */
 .toast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80;
