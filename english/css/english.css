@@ -1,0 +1,284 @@
+/* ABC 字母樂園（英文字母遊戲）樣式：明亮卡通風，大按鈕 */
+:root {
+  --ink: #3a2d20;
+  --card: #fffdf6;
+  --ok: #2ecc71;
+  --no: #ff6b6b;
+  --sun: #ffc93c;
+  --kai: "LXGW WenKai TC", "TW-Kai", "BiauKai", "標楷體", "DFKai-SB", "Kaiti TC", "STKaiti", "KaiTi", serif;
+  --en: "Andika", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+  --round: 24px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--kai);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 12% 18%, #fff7 0 38px, transparent 39px),
+    radial-gradient(circle at 85% 8%, #fff6 0 26px, transparent 27px),
+    radial-gradient(circle at 70% 60%, #fff4 0 50px, transparent 51px),
+    linear-gradient(160deg, #ffe08a 0%, #ffb6a0 45%, #b9a7ff 100%) fixed;
+  -webkit-user-select: none; user-select: none;
+  overscroll-behavior: none; overflow-x: hidden;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; border: 0; touch-action: manipulation; }
+.en { font-family: var(--en); }
+
+/* ---------- 注音（和成語遊戲同一套排法） ---------- */
+.zc { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 .03em; }
+.zh { line-height: 1.25; }
+.zb { display: inline-flex; font-size: .36em; line-height: 1; margin-left: .15em; width: 1.75em; align-items: flex-start; }
+.zs { display: flex; flex-direction: column; align-items: center; }
+.zs i { font-style: normal; display: block; line-height: 1.02; }
+.zs .zn { font-weight: normal; line-height: .5; }
+.zt { display: block; width: .7em; line-height: 1; margin-left: -.05em; }
+.zt1 { margin-top: -.25em; }
+.zt2 { margin-top: .55em; }
+.zt3 { margin-top: 1.35em; }
+.zp { display: inline-block; vertical-align: middle; }
+.zg { display: inline-block; white-space: nowrap; }
+.zy { line-height: 1.9; }
+
+/* ---------- 頂部 ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+}
+.bar-right { display: flex; gap: 8px; }
+.bar-btn, .bar-pill, .jelly {
+  background: linear-gradient(#fff 0, #fff 55%, #f3ecdc 100%);
+  box-shadow: 0 5px 0 #d6c39a, 0 8px 12px #0002, inset 0 2px 0 #fff;
+  transition: transform .08s, box-shadow .08s;
+}
+.bar-btn { width: 52px; height: 52px; border-radius: 18px; font-size: 26px; }
+.bar-pill { padding: 10px 16px; border-radius: 999px; font-size: 20px; font-weight: 700; }
+.bar-btn:active, .jelly:active { transform: translateY(4px); box-shadow: 0 1px 0 #d6c39a, 0 3px 6px #0002; }
+.bump { animation: bump .5s; }
+@keyframes bump { 40% { transform: scale(1.3); } }
+
+main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 4px 14px calc(30px + env(safe-area-inset-bottom)); }
+.loading { text-align: center; font: 700 64px var(--en); color: #fff; margin-top: 30vh; animation: bob 1s infinite; }
+
+/* ---------- 主角 ---------- */
+.ch { width: 100px; height: 100px; display: block; overflow: visible; flex: none; }
+.ch.xs { width: 44px; height: 44px; }
+.ch.sm { width: 72px; height: 72px; }
+.ch.lg { width: 140px; height: 140px; }
+.ch .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.2s infinite; }
+.crab .eyes { animation-delay: 1.3s; }
+.turkey .eyes { animation-delay: 2.4s; }
+.cat .tail { transform-box: view-box; transform-origin: 88px 96px; animation: wag 1.6s ease-in-out infinite; }
+.crab .claw-l { transform-box: view-box; transform-origin: 26px 44px; animation: snapL 1.2s ease-in-out infinite; }
+.crab .claw-r { transform-box: view-box; transform-origin: 94px 44px; animation: snapR 1.2s ease-in-out infinite; }
+.turkey .fan { transform-box: view-box; transform-origin: 60px 74px; animation: fan 1.4s ease-in-out infinite alternate; }
+.ch.bob { animation: bob 1.8s ease-in-out infinite; }
+.ch.dance { animation: dance .45s ease-in-out infinite alternate; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes wag { 50% { transform: rotate(-16deg); } }
+@keyframes snapL { 50% { transform: rotate(-14deg); } }
+@keyframes snapR { 50% { transform: rotate(14deg); } }
+@keyframes fan { from { transform: scale(.92); } to { transform: scale(1.1); } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes dance { from { transform: rotate(-10deg); } to { transform: rotate(10deg) translateY(-10px); } }
+
+/* 角色說話 */
+.talk { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.bubble {
+  position: relative; flex: 1; background: #fff; border-radius: 22px; padding: 10px 16px;
+  font-size: 23px; font-weight: 700; box-shadow: 0 4px 0 #0001, 0 6px 14px #0002;
+}
+.bubble::before { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -10px; border: 10px solid transparent; border-right: 14px solid #fff; border-left: 0; }
+.bubble .en { font-size: 1.25em; color: #e8590c; }
+
+/* ---------- 字母卡牆 ---------- */
+.title { text-align: center; color: #fff; text-shadow: 0 3px 0 #e8590c88, 0 6px 14px #0003; margin: 4px 0 2px; font: 700 40px var(--en); letter-spacing: 2px; }
+.wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0 18px; }
+@media (min-width: 460px) { .wall { grid-template-columns: repeat(4, 1fr); } }
+.lcard {
+  position: relative; aspect-ratio: 1 / 1.08; border-radius: var(--round);
+  background: #fffdf6; color: var(--c);
+  box-shadow: 0 7px 0 #0000001f, 0 10px 16px #0002, inset 0 0 0 4px var(--c);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--en); font-weight: 700; transition: transform .1s;
+  animation: pop .45s backwards;
+}
+.lcard:active { transform: translateY(5px) scale(.97); }
+.lcard .big { font-size: 52px; line-height: 1; }
+.lcard .small { font-size: 20px; opacity: .8; margin-top: 2px; }
+.lcard.done { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 75%, #fff) 0%, var(--c) 100%); color: #fff; box-shadow: 0 7px 0 #0000002a, 0 10px 16px #0003, inset 0 3px 0 #fff6; }
+.lcard.done .big { text-shadow: 0 3px 0 #0002; }
+.lcard .stk { position: absolute; top: -10px; right: -8px; font-size: 34px; transform: rotate(14deg); filter: drop-shadow(0 3px 2px #0003); animation: stick .5s backwards .3s; }
+.lcard .times { position: absolute; bottom: 6px; left: 8px; font: 700 13px var(--en); opacity: .9; }
+@keyframes stick { from { transform: scale(2.4) rotate(-30deg); opacity: 0; } }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+
+.review-btn {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: var(--round);
+  background: linear-gradient(#fff 0, #fff 55%, #f3ecdc 100%); box-shadow: 0 6px 0 #d6c39a, 0 10px 14px #0002;
+  font-size: 24px; font-weight: 700; text-align: left;
+}
+.review-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #d6c39a; }
+
+/* ---------- 關卡 ---------- */
+.steps { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; flex-wrap: wrap; }
+.steps i { width: 30px; height: 30px; border-radius: 50%; background: #ffffff88; font-style: normal; display: grid; place-items: center; font-size: 16px; }
+.steps i.now { background: #fff; box-shadow: 0 0 0 3px #ff9f43; transform: scale(1.15); }
+.steps i.ok { background: var(--ok); color: #fff; }
+.panel { background: #fffdf6ee; border-radius: 28px; padding: 14px; box-shadow: 0 8px 0 #0000001a, 0 12px 24px #0002; animation: fadeup .35s; }
+@keyframes fadeup { from { transform: translateY(14px); opacity: 0; } }
+.go {
+  display: block; margin: 16px auto 4px; padding: 14px 34px; border-radius: 999px; font-size: 26px; font-weight: 700;
+  color: #fff; background: linear-gradient(#5fe08f, #26b45f); box-shadow: 0 6px 0 #1a8a47, 0 10px 14px #0003;
+}
+.go:active { transform: translateY(4px); box-shadow: 0 2px 0 #1a8a47; }
+.go.alt { background: linear-gradient(#7cc7ff, #3d8fe0); box-shadow: 0 6px 0 #2a69a8, 0 10px 14px #0003; }
+.go.gray { background: linear-gradient(#cfc7b8, #a99f8d); box-shadow: 0 6px 0 #847a69, 0 10px 14px #0002; }
+.row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.row .go { margin: 12px 0 4px; }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.squish { animation: squish .35s; }
+@keyframes squish { 30% { transform: scale(1.12, .88); } 60% { transform: scale(.95, 1.06); } }
+.speak { width: 54px; height: 54px; border-radius: 50%; font-size: 28px; background: #fff; box-shadow: 0 4px 0 #d6c39a, 0 6px 10px #0002; flex: none; }
+.speak:active { transform: translateY(3px); box-shadow: 0 1px 0 #d6c39a; }
+
+/* 圖片（emoji 或自己畫的 SVG） */
+.pic { display: inline-flex; align-items: center; justify-content: center; line-height: 1; font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
+.pic svg { width: 1em; height: 1em; display: block; }
+
+/* 1 認識字母 */
+.bigletter {
+  display: flex; justify-content: center; align-items: baseline; gap: 18px; margin: 4px auto 14px; padding: 6px 20px 12px;
+  border-radius: 28px; width: fit-content; color: #fff; font: 700 110px/1 var(--en);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); box-shadow: 0 8px 0 #0002, 0 12px 20px #0002;
+}
+.bigletter span:last-child { font-size: 92px; }
+.bigletter.wiggle { animation: squish .4s; }
+.words { display: grid; gap: 12px; }
+.wcard {
+  display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 22px; background: #fff;
+  box-shadow: 0 5px 0 #0000001a, 0 8px 12px #0001; text-align: left; width: 100%;
+}
+.wcard .pic { font-size: 56px; width: 70px; }
+.wcard .w { font: 700 38px var(--en); }
+.wcard .w b { color: var(--c); }
+.wcard .zh { font-size: 20px; }
+.wcard .zhw { font-size: 22px; color: #7a6a58; }
+.wcard .grow { flex: 1; }
+
+/* 2 翻牌 */
+.flip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; perspective: 900px; }
+.fcard { aspect-ratio: 3 / 4; position: relative; background: none; padding: 0; }
+.fcard .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .4s; }
+.fcard.open .in, .fcard.got .in { transform: rotateY(180deg); }
+.fcard .face, .fcard .back { position: absolute; inset: 0; border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; box-shadow: 0 6px 0 #0000001f, 0 8px 12px #0002; }
+.fcard .back { background: repeating-linear-gradient(45deg, #ff9f43 0 14px, #ffb86b 14px 28px); font-size: 40px; }
+.fcard .face { background: #fff; transform: rotateY(180deg); font: 700 64px var(--en); color: var(--c); }
+.fcard.got .face { background: #dbffe8; box-shadow: 0 0 0 4px var(--ok), 0 6px 0 #0000001f; }
+
+/* 3 戳泡泡 */
+.target { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.target .en { font-size: 46px; color: var(--c); background: #fff; border-radius: 16px; padding: 0 12px; box-shadow: 0 4px 0 #0001; }
+.score { text-align: center; font-size: 26px; letter-spacing: 2px; min-height: 34px; }
+.arena {
+  position: relative; height: max(330px, calc(100vh - 330px)); overflow: hidden; border-radius: 24px; touch-action: none;
+  background: linear-gradient(#bfeaff, #6cc6f0); box-shadow: inset 0 0 0 4px #ffffff88;
+}
+.bub {
+  position: absolute; bottom: -100px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; font: 700 44px var(--en); color: #26476b;
+  background: radial-gradient(circle at 32% 28%, #fff 0 10%, #ffffffaa 11%, #e8f7ff66 40%, #9fdcff55 70%, #ffffffcc 100%);
+  box-shadow: inset 0 0 0 3px #ffffffcc, 0 4px 10px #0001;
+  animation: rise var(--d) linear forwards;
+}
+.bub > span { animation: wobble 1.6s ease-in-out infinite; display: block; }
+.bub.popped { animation: popbub .3s forwards; pointer-events: none; }
+.bub > span.nope { animation: nope .4s; }
+@keyframes rise { to { transform: translateY(calc(-1 * var(--h) - 120px)); } }
+@keyframes wobble { 50% { transform: translateX(6px) rotate(6deg); } }
+@keyframes popbub { from { transform: translateY(var(--y)); } to { transform: translateY(var(--y)) scale(1.8); opacity: 0; } }
+@keyframes nope { 25%, 75% { transform: translateX(-8px); color: #ff6b6b; } 50% { transform: translateX(8px); color: #ff6b6b; } }
+.plus { position: absolute; font: 700 30px var(--en); color: #fff; text-shadow: 0 2px 0 #e8590c; pointer-events: none; animation: plus .8s forwards; }
+@keyframes plus { to { transform: translateY(-60px); opacity: 0; } }
+
+/* 4 描字母 */
+.trace-wrap { display: flex; justify-content: center; }
+.trace-wrap canvas { background: #fff; border-radius: 24px; box-shadow: inset 0 0 0 4px #f0e6d0, 0 6px 0 #0001; touch-action: none; }
+.which { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.which .en { font-size: 34px; color: var(--c); }
+
+/* 5 缺字母填空 & 8 聽音選圖 */
+.qpic { text-align: center; font-size: 110px; margin: 2px 0 4px; }
+.qpic .pic { filter: drop-shadow(0 6px 6px #0002); }
+.blank { display: flex; justify-content: center; gap: 6px; font: 700 56px var(--en); margin: 4px 0 10px; }
+.blank span { min-width: 44px; text-align: center; border-bottom: 5px solid #e3d6bb; }
+.blank span.hole { color: transparent; border-bottom-color: var(--c); background: #fff4d6; border-radius: 10px 10px 0 0; animation: pulse 1.2s infinite; }
+.blank span.hole.filled { color: var(--ok); animation: squish .4s; background: none; }
+@keyframes pulse { 50% { background: #ffe59a; } }
+.opts { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.opt {
+  min-width: 84px; height: 84px; padding: 0 12px; border-radius: 22px; font: 700 48px var(--en); background: #fff;
+  box-shadow: 0 6px 0 #d6c39a, 0 9px 12px #0002;
+}
+.opt:active { transform: translateY(4px); box-shadow: 0 2px 0 #d6c39a; }
+.opt.right { background: #dbffe8; box-shadow: 0 0 0 4px var(--ok), 0 6px 0 #1a8a47; }
+.opt.dim { opacity: .35; }
+.opt.picopt { width: 98px; height: 98px; font-size: 64px; }
+.opt.wordopt { font-size: 34px; height: 70px; min-width: 130px; }
+.heard { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 6px 0 14px; }
+.heard .speak.big { width: 96px; height: 96px; font-size: 50px; animation: bob 1.6s infinite; }
+.heard .wordshow { font: 700 54px var(--en); color: var(--c); background: #fff; padding: 0 18px; border-radius: 18px; box-shadow: 0 4px 0 #0001; }
+.peek { padding: 10px 14px; border-radius: 16px; background: #fff; font-size: 18px; box-shadow: 0 3px 0 #d6c39a; }
+
+/* 6 拼字積木 */
+.slots { display: flex; justify-content: center; gap: 10px; margin: 6px 0 18px; }
+.slot { width: 66px; height: 74px; border-radius: 16px; border: 4px dashed #d8c7a2; display: grid; place-items: center; font: 700 46px var(--en); background: #fffaf0; }
+.slot.next { border-color: var(--c); animation: pulse 1.2s infinite; }
+.slot.full { border: 0; color: #fff; background: var(--bc, #36b5e8); box-shadow: 0 5px 0 #0002; animation: squish .35s; }
+.tiles { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 84px; }
+.tile {
+  width: 70px; height: 76px; border-radius: 16px; font: 700 46px var(--en); color: #fff; touch-action: none;
+  background: var(--bc); box-shadow: 0 6px 0 #0003, inset 0 3px 0 #fff5; position: relative; z-index: 2;
+}
+.tile.used { visibility: hidden; }
+.tile.drag { z-index: 50; box-shadow: 0 14px 18px #0004; transition: none; }
+
+/* 7 圖字連連看 */
+.match { position: relative; display: flex; justify-content: space-between; gap: 40px; padding: 4px 6px; touch-action: none; }
+.match .col { display: flex; flex-direction: column; gap: 16px; flex: 1; position: relative; z-index: 2; }
+.mitem {
+  height: 90px; border-radius: 22px; background: #fff; box-shadow: 0 5px 0 #d6c39a, 0 8px 12px #0002;
+  display: grid; place-items: center; font-size: 58px; padding: 0;
+}
+.mitem.word { font: 700 34px var(--en); }
+.mitem.sel { box-shadow: 0 0 0 5px #ff9f43, 0 5px 0 #d6c39a; transform: scale(1.04); }
+.mitem.got { background: #dbffe8; box-shadow: 0 0 0 4px var(--ok), 0 5px 0 #1a8a47; }
+.match svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.match svg.lines line { stroke-width: 8; stroke-linecap: round; }
+
+/* ---------- 彈出畫面 ---------- */
+.overlay { position: fixed; inset: 0; z-index: 60; background: #0006; display: grid; place-items: center; padding: 20px; animation: fadein .2s; }
+@keyframes fadein { from { opacity: 0; } }
+.pop {
+  background: #fffdf6; border-radius: 30px; padding: 20px 22px; text-align: center; max-width: 380px; width: 100%;
+  box-shadow: 0 10px 0 #0002, 0 20px 40px #0004; animation: pop .35s;
+}
+.pop .ch { margin: 0 auto; }
+.pop h2 { margin: 8px 0 4px; font-size: 32px; }
+.pop .stars { font-size: 40px; letter-spacing: 4px; }
+.pop .got-sticker { font-size: 96px; line-height: 1.1; animation: stick .6s backwards .2s; filter: drop-shadow(0 6px 4px #0003); }
+.confetti { position: fixed; top: -40px; z-index: 70; font-size: 28px; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+/* ---------- 貼紙簿 ---------- */
+.book { background: #fff8e6; border-radius: 28px; padding: 14px; box-shadow: 0 8px 0 #0000001a, 0 12px 24px #0002; }
+.book h2 { text-align: center; margin: 4px 0 10px; font-size: 28px; }
+.bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.bslot { aspect-ratio: 1; border-radius: 18px; border: 3px dashed #e3cfa2; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 18px var(--en); color: #bca97f; background: #fffdf6; }
+.bslot .pic { font-size: 40px; }
+.bslot.has { border: 0; background: #fff; color: var(--c); box-shadow: 0 4px 0 #0000001a; }
+.extras { font-size: 36px; text-align: center; margin: 12px 0 4px; line-height: 1.4; word-break: break-all; }
+.reset { display: block; margin: 18px auto 0; background: none; color: #9c8a6c; font-size: 16px; text-decoration: underline; }

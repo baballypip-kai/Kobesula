@@ -1,0 +1,10 @@
+{
+  "name": "ABC 字母樂園",
+  "short_name": "ABC 樂園",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffe08a",
+  "theme_color": "#ff9f43",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
